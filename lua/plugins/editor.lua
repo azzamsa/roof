@@ -96,7 +96,6 @@ return {
                 },
                 integrations = {
                     diffview = true,
-                    fzf_lua = true,
                 },
             })
         end,
@@ -274,5 +273,114 @@ return {
     {
         "lambdalisue/suda.vim",
         event = "VeryLazy",
+    },
+    -- A formatter
+    {
+        "stevearc/conform.nvim",
+        tag = "stable",
+        event = { "BufWritePre" },
+        cmd = { "ConformInfo" },
+        config = function()
+            local conform = require("conform")
+
+            conform.formatters.prettier = {
+                -- When cwd is not found, don't run the formatter (default false)
+                require_cwd = true,
+            }
+            conform.formatters.biome = {
+                require_cwd = true,
+            }
+            conform.formatters.stylua = {
+                require_cwd = true,
+            }
+            conform.formatters.dprint = {
+                require_cwd = true,
+            }
+            conform.formatters.djlint = {
+                require_cwd = true,
+            }
+            conform.setup({
+                format_on_save = function(_)
+                    if vim.g.autoformat then
+                        -- not recommended to change
+                        return { timeout_ms = 3000, async = false, quiet = false, lsp_fallback = true }
+                    end
+                    return nil
+                end,
+                formatters_by_ft = {
+                    lua = { "stylua" }, -- stylua trims trailing whitespace automatically
+                    python = { "black" },
+
+                    fish = { "fish_indent" },
+                    sh = { "shfmt" },
+                    just = { "just" },
+
+                    javascript = { "prettier", "biome" },
+                    typescript = { "prettier", "biome" },
+                    vue = { "prettier", "biome" },
+                    css = { "prettier", "biome" },
+                    scss = { "prettier", "biome" },
+                    html = { "prettier", "biome", "djlint" },
+                    htmldjango = { "djlint", "rustywind" },
+                    json = { "prettier", "biome", "dprint" },
+                    jsonc = { "prettier", "biome", "dprint" },
+                    graphql = { "prettier", "biome" },
+
+                    yaml = { "prettier", "biome" },
+                    markdown = { "dprint" },
+                    dockerfile = { "dprint" },
+                    toml = { "dprint" },
+                    -- Can't use `[_]`. I always had trailing whitespace everywhre
+                    -- Most of formatter ignore trailing whitespace entirely
+                    ["*"] = { "trim_whitespace" },
+                },
+            })
+        end,
+    },
+    -- Show trailing whitespace
+    {
+        -- Using autocmd and hacky regex always match trailing whitespace
+        -- during typing.
+        "kaplanz/retrail.nvim",
+        event = "VeryLazy",
+        config = function()
+            local retrail = require("retrail")
+
+            retrail.setup({
+                -- Enabled filetypes.
+                filetype = {
+                    -- Excluded filetype list. Overrides `include` list.
+                    exclude = {
+                        "toggleterm",
+                        "neo-tree",
+                        -- following are defaults that need to be added or they'll be overridden
+                        "",
+                        "alpha",
+                        "checkhealth",
+                        "diff",
+                        "help",
+                        "lspinfo",
+                        "man",
+                        "mason",
+                        "TelescopePrompt",
+                        "Trouble",
+                        "WhichKey",
+                    },
+                },
+                -- Trimming already handled by conform
+                trim = {
+                    -- Auto trim on BufWritePre
+                    auto = false,
+                },
+            })
+        end,
+    },
+    -- Color highlighter. à la Emacs rainbow-mode
+    {
+        "NvChad/nvim-colorizer.lua",
+        event = { "BufWritePost", "BufReadPost", "InsertLeave" },
+        config = function()
+            require("colorizer").setup({})
+        end,
     },
 }
