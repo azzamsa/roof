@@ -13,14 +13,14 @@ return {
                 enabled = true,
                 preset = {
                     header = [[
-     ★ ✯   🛸        🪐   .°•
-         ° ★  •       🛰
-██████╗  ██████╗  ██████╗ ███████╗██╗
-██╔══██╗██╔═══██╗██╔═══██╗██╔════╝██║
-██████╔╝██║   ██║██║   ██║█████╗  ██║
-██╔══██╗██║   ██║██║   ██║██╔══╝  ╚═╝
-██║  ██║╚██████╔╝╚██████╔╝██║     ██╗
-╚═╝  ╚═╝ ╚═════╝  ╚═════╝ ╚═╝     ╚═╝]],
+                    ★ ✯   🛸        🪐   .°•
+                    ° ★  •       🛰
+                    ██████╗  ██████╗  ██████╗ ███████╗██╗
+                    ██╔══██╗██╔═══██╗██╔═══██╗██╔════╝██║
+                    ██████╔╝██║   ██║██║   ██║█████╗  ██║
+                    ██╔══██╗██║   ██║██║   ██║██╔══╝  ╚═╝
+                    ██║  ██║╚██████╔╝╚██████╔╝██║     ██╗
+                    ╚═╝  ╚═╝ ╚═════╝  ╚═════╝ ╚═╝     ╚═╝]],
 
                     -- stylua: ignore start
                     keys = {
@@ -38,13 +38,13 @@ return {
                         cmd = "quotes --period --quoted --emoji",
                         height = 2,
                     },
-                    { section = "keys", gap = 1, padding = 1 },
+                    { section = "keys",   gap = 1, padding = 1 },
                     { section = "startup" },
                 },
             },
             indent = {
                 enabled = true,
-                only_scope = true, -- only show indent guides of the scope
+                only_scope = true,   -- only show indent guides of the scope
                 only_current = true, -- only show indent guides in the current window
             },
             notifier = {
@@ -244,7 +244,7 @@ return {
     -- It is the 21st century; should I save files manually?
     {
         "okuuva/auto-save.nvim",
-        cmd = "ASToggle", -- optional for lazy loading on command
+        cmd = "ASToggle",                         -- optional for lazy loading on command
         event = { "InsertLeave", "TextChanged" }, -- optional for lazy loading on trigger events
         -- Doesn't work without `opts` block!
         opts = {},
@@ -257,14 +257,14 @@ return {
             mappings = {
                 -- Normal: sa-uw-<char>
                 -- Visual: sa-<char>
-                add = "sa", -- Add surrounding in Normal and Visual modes
+                add = "sa",            -- Add surrounding in Normal and Visual modes
                 -- Normal: sd-<char>
-                delete = "sd", -- Delete surrounding
-                find = "sf", -- Find surrounding (to the right)
-                find_left = "sF", -- Find surrounding (to the left)
-                highlight = "sh", -- Highlight surrounding
+                delete = "sd",         -- Delete surrounding
+                find = "sf",           -- Find surrounding (to the right)
+                find_left = "sF",      -- Find surrounding (to the left)
+                highlight = "sh",      -- Highlight surrounding
                 -- Normal: sr-<char>-<char>
-                replace = "sr", -- Replace surrounding
+                replace = "sr",        -- Replace surrounding
                 update_n_lines = "sn", -- Update `n_lines`
             },
         },
