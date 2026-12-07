@@ -1,0 +1,61 @@
+[tools]
+stylua = "latest"
+"aqua:Kampfkarren/selene" = "latest"
+typos = "latest"
+dprint = "latest"
+git-cliff = "latest"
+actionlint = "latest"
+zizmor = "latest"
+pinact = "latest"
+
+[tasks.ci]
+# Quality check. Primarily used in CI.
+description = "Quality check"
+depends = "lint"
+
+[tasks.audit]
+# Extras, deep, thorough checks. Should be run locally.
+description = "Exhaustive quality check"
+depends = ["check", "audit:*"]
+
+[tasks.check]
+# Apply automatic fixes, then check.
+# Intended for use before commit or push.
+description = "Enforce rules"
+depends = ["fmt", "lint"]
+
+[tasks.lint]
+# Minimal, fast feedback checks.
+hide = true
+description = "Lint"
+run = [
+    # format
+    "dprint check",
+    "stylua . --check",
+    # lint
+    "selene . --quiet",
+    # typos
+    "typos",
+]
+
+[tasks.fmt]
+hide = true
+description = "Format"
+run = ["dprint fmt", "stylua ."]
+
+[tasks.up]
+hide = true
+description = "Upgrade dependencies"
+run = "dprint config update"
+
+[tasks."audit:extras"]
+hide = true
+interactive = true
+description = "Dependency analysis"
+run = [
+    # Dependencies
+    "pinact run --update",
+    # GitHub CI
+    "actionlint",
+    "zizmor .github/workflows/*",
+]

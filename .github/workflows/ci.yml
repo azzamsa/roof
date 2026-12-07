@@ -11,20 +11,22 @@ jobs:
 
     steps:
       - name: Checkout source code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: Swatinem/rust-cache@v2
-
-      - uses: taiki-e/install-action@just
-      - uses: taiki-e/install-action@dprint
-      - uses: taiki-e/install-action@v2
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
-          tool: typos-cli,stylua,selene
+          install: false
+          cache: true
 
-      - name: Install prerequisites
-        run: |
-          just setup
+      - name: Install tools
+        run: mise install
 
-      - name: Check
+      - name: Show version information
+        shell: bash
         run: |
-          just check
+          mise --version
+          dprint --version
+
+      - name: Quality Check
+        run: |
+          mise run ci
