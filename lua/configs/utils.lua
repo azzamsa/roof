@@ -1,0 +1,149 @@
+-- Small helpers used by keymaps.
+local M = {}
+
+local root_markers = { ".git", ".jj" }
+
+-- Directory of the current buffer (cwd for special buffers)
+function M.buf_dir()
+    local name = vim.api.nvim_buf_get_name(0)
+    if name == "" or vim.bo.buftype ~= "" then
+        return vim.fn.getcwd()
+    end
+    return vim.fs.dirname(name)
+end
+
+-- Project root of `path` (default: current buffer), or `path` itself
+function M.root(path)
+    path = path or M.buf_dir()
+    return vim.fs.root(path, root_markers) or path
+end
+
+--
+-- Pickers
+--
+function M.files(cwd)
+    MiniPick.builtin.files(nil, { source = { cwd = cwd } })
+end
+
+function M.grep(cwd)
+    MiniPick.builtin.grep_live(nil, { source = { cwd = cwd } })
+end
+
+-- Imenu: LSP symbols, else tree-sitter nodes
+function M.symbols()
+    if #vim.lsp.get_clients({ bufnr = 0, method = "textDocument/documentSymbol" }) > 0 then
+        MiniExtra.pickers.lsp({ scope = "document_symbol" })
+    else
+        MiniExtra.pickers.treesitter()
+    end
+end
+
+-- Known projects = roots of recently opened files (à la project-switch-project)
+function M.projects()
+    local seen, items = {}, {}
+    for _, file in ipairs(vim.v.oldfiles) do
+        local root = vim.uv.fs_stat(file) and vim.fs.root(file, root_markers)
+        if root and not seen[root] then
+            seen[root] = true
+            table.insert(items, root)
+        end
+    end
+    MiniPick.start({
+        source = {
+            name = "Projects",
+            items = items,
+            choose = function(dir)
+                vim.schedule(function()
+                    M.files(dir)
+                end)
+            end,
+        },
+    })
+end
+
+--
+-- Files
+--
+function M.file_browser(path)
+    if not MiniFiles.close() then
+        MiniFiles.open(path)
+    end
+end
+
+function M.yank_path(relative)
+    local path = vim.api.nvim_buf_get_name(0)
+    if path == "" then
+        return vim.notify("Buffer has no file", vim.log.levels.WARN)
+    end
+    if relative then
+        path = vim.fs.relpath(M.root(), path) or path
+    end
+    vim.fn.setreg("+", path)
+    vim.notify("Copied: " .. path)
+end
+
+function M.delete_file()
+    local path = vim.api.nvim_buf_get_name(0)
+    if path ~= "" and vim.fn.confirm("Delete " .. path .. "?", "&Yes\n&No", 2) == 1 then
+        vim.cmd("bdelete!") -- first, so auto-save can't write it back
+        vim.fs.rm(path)
+    end
+end
+
+--
+-- Buffers
+--
+local function delete_buffers(keep)
+    vim.cmd("silent! wall")
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+        if vim.bo[buf].buflisted and not keep(buf) then
+            pcall(vim.api.nvim_buf_delete, buf, {})
+        end
+    end
+end
+
+function M.kill_other_buffers()
+    local cur = vim.api.nvim_get_current_buf()
+    delete_buffers(function(b)
+        return b == cur
+    end)
+end
+
+function M.kill_all_buffers()
+    delete_buffers(function()
+        return false
+    end)
+end
+
+function M.kill_project_buffers()
+    local root = M.root()
+    delete_buffers(function(b)
+        return not vim.startswith(vim.api.nvim_buf_get_name(b), root .. "/")
+    end)
+end
+
+-- Toggle a persistent scratch file in a split
+local scratch_file = vim.fn.expand("~/.local/share/meta/scratch.md")
+function M.scratch()
+    local win = vim.fn.bufwinid(scratch_file)
+    if win == vim.api.nvim_get_current_win() then
+        vim.api.nvim_win_close(win, false)
+    elseif win ~= -1 then
+        vim.api.nvim_set_current_win(win)
+    else
+        vim.cmd.split(vim.fn.fnameescape(scratch_file))
+    end
+end
+
+--
+-- Toggles
+--
+function M.toggle(name, get, set)
+    return function()
+        local on = not get()
+        set(on)
+        vim.notify(name .. (on and " enabled" or " disabled"))
+    end
+end
+
+return M

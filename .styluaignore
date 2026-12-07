@@ -1,0 +1,2 @@
+# One keymap per line; stylua would wrap each callback over 3 lines.
+lua/configs/keys.lua

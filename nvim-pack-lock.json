@@ -1,0 +1,32 @@
+{
+  "plugins": {
+    "auto-save.nvim": {
+      "rev": "141e5b4cb5df51e659fc039e25d227360f4dffcd",
+      "src": "https://github.com/okuuva/auto-save.nvim"
+    },
+    "conform.nvim": {
+      "rev": "3b3a6a296e1bb25ae31d7f41db53be7913a3ed82",
+      "src": "https://github.com/stevearc/conform.nvim"
+    },
+    "mini.nvim": {
+      "rev": "98b42cdb64ca6ab36ec4f5a623f983a9fd579a96",
+      "src": "https://github.com/nvim-mini/mini.nvim"
+    },
+    "modus-themes.nvim": {
+      "rev": "15ffb5ab6a12f72ee1e8393fe5810d5317da2d3e",
+      "src": "https://github.com/miikanissi/modus-themes.nvim"
+    },
+    "neogit": {
+      "rev": "08e2f8f47de81ec9936633008ae6bbd9327a5fc5",
+      "src": "https://github.com/NeogitOrg/neogit"
+    },
+    "plenary.nvim": {
+      "rev": "74b06c6c75e4eeb3108ec01852001636d85a932b",
+      "src": "https://github.com/nvim-lua/plenary.nvim"
+    },
+    "yazi.nvim": {
+      "rev": "4e87d99ff2031a1cfb30dc2186aba44f82e1d579",
+      "src": "https://github.com/mikavilpas/yazi.nvim"
+    }
+  }
+}

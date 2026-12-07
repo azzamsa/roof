@@ -1,26 +1,23 @@
-local Icons = require("configs.icons")
-
 vim.diagnostic.config({
-    signs = {
-        text = {
-            [vim.diagnostic.severity.ERROR] = Icons.diagnostics.Error,
-            [vim.diagnostic.severity.WARN] = Icons.diagnostics.Warning,
-            [vim.diagnostic.severity.HINT] = Icons.diagnostics.Hint,
-            [vim.diagnostic.severity.INFO] = Icons.diagnostics.Information,
-        },
-    },
     virtual_text = false,
-    update_in_insert = false,
     underline = true,
     severity_sort = true,
-    float = {
-        focusable = true,
-        style = "minimal",
-        border = "rounded",
-        source = true,
-        header = "",
-        prefix = "",
-    },
+    float = { border = "rounded", source = true, header = "", prefix = "" },
+})
+
+-- Completion as you type from the LSP server (à la corfu + eglot)
+vim.api.nvim_create_autocmd("LspAttach", {
+    group = vim.api.nvim_create_augroup("roof.lsp", { clear = true }),
+    callback = function(ev)
+        local client = assert(vim.lsp.get_client_by_id(ev.data.client_id))
+        if client:supports_method("textDocument/completion") then
+            -- Handles snippets and auto-imports when an item is accepted
+            vim.lsp.completion.enable(true, client.id, ev.buf)
+            -- Feed LSP items to 'autocomplete' (ftplugins may set their own omnifunc)
+            vim.bo[ev.buf].omnifunc = "v:lua.vim.lsp.omnifunc"
+            vim.bo[ev.buf].complete = "o,.,w,b"
+        end
+    end,
 })
 
 -- Lua
@@ -30,7 +27,9 @@ vim.lsp.config["lua_ls"] = {
     root_markers = { ".luarc.json", ".luarc.jsonc", ".git" },
     settings = {
         Lua = {
-            workspace = { checkThirdParty = false },
+            -- Nvim runtime awareness (replaces lazydev.nvim)
+            runtime = { version = "LuaJIT" },
+            workspace = { checkThirdParty = false, library = { vim.env.VIMRUNTIME } },
             completion = { callSnippet = "Replace" },
         },
     },

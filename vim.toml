@@ -4,3 +4,15 @@ name = "vim"
 
 [vim]
 any = true
+
+# mini.nvim globals
+[MiniExtra]
+any = true
+[MiniFiles]
+any = true
+[MiniJump2d]
+any = true
+[MiniPick]
+any = true
+[MiniSurround]
+any = true

@@ -1,5 +1,5 @@
 std = "vim"
 
 [rules]
-# lazy.vim uses mixed table
-mixed_table = "allow"
+# one-line keymap callbacks in keys.lua (excluded from stylua)
+multiple_statements = "allow"

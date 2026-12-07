@@ -1,79 +1,59 @@
--- Check if we need to reload the file when it changed
-vim.api.nvim_create_autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
-    command = "checktime",
-})
+local autocmd = vim.api.nvim_create_autocmd
+local group = vim.api.nvim_create_augroup("roof", { clear = true })
 
--- Highlight yanked text briefly after yanking
-vim.api.nvim_create_autocmd("TextYankPost", {
+-- Highlight yanked text (à la evil-goggles)
+autocmd("TextYankPost", {
+    group = group,
     callback = function()
-        vim.highlight.on_yank({ higroup = "Visual", timeout = 40 })
+        vim.hl.on_yank({ higroup = "Visual", timeout = 40 })
     end,
 })
 
--- Resize splits if window got resized
-vim.api.nvim_create_autocmd({ "VimResized" }, {
+-- Equalize splits when Nvim is resized
+autocmd("VimResized", {
+    group = group,
     callback = function()
-        local current_tab = vim.fn.tabpagenr()
+        local tab = vim.fn.tabpagenr()
         vim.cmd("tabdo wincmd =")
-        vim.cmd("tabnext " .. current_tab)
+        vim.cmd("tabnext " .. tab)
     end,
 })
 
--- Go to last loc when opening a buffer (à la save-place mode)
-vim.api.nvim_create_autocmd("BufReadPost", {
-    callback = function(event)
-        local exclude = { "gitcommit", "NeogitStatus" }
-        local buf = event.buf
-        if vim.tbl_contains(exclude, vim.bo[buf].filetype) or vim.b[buf].roof_last_loc then
+-- Go to last location when opening a buffer (à la save-place)
+autocmd("BufReadPost", {
+    group = group,
+    callback = function(ev)
+        if vim.bo[ev.buf].filetype == "gitcommit" then
             return
         end
-        vim.b[buf].roof_last_loc = true
-        local mark = vim.api.nvim_buf_get_mark(buf, '"')
-        local lcount = vim.api.nvim_buf_line_count(buf)
-        if mark[1] > 0 and mark[1] <= lcount then
+        local mark = vim.api.nvim_buf_get_mark(ev.buf, '"')
+        if mark[1] > 0 and mark[1] <= vim.api.nvim_buf_line_count(ev.buf) then
             pcall(vim.api.nvim_win_set_cursor, 0, mark)
         end
     end,
 })
 
--- Disable 'c', 'r', and 'o' formatoptions when entering a buffer/window
-vim.api.nvim_create_autocmd({ "BufWinEnter" }, {
+-- Don't continue comments on new lines
+autocmd("BufWinEnter", {
+    group = group,
     callback = function()
-        vim.cmd("set formatoptions-=cro")
+        vim.opt_local.formatoptions:remove({ "c", "r", "o" })
     end,
 })
 
--- Close some filetypes with <q>
-vim.api.nvim_create_autocmd({ "FileType" }, {
-    pattern = {
-        "netrw",
-        "git",
-        "help",
-        "man",
-        "lspinfo",
-        "notify",
-        "spectre_panel",
-        "tsplayground",
-        "NeogitConsole",
-        "checkhealth",
-    },
-    callback = function()
-        vim.cmd([[
-      nnoremap <silent> <buffer> q :close<CR>
-      set nobuflisted
-    ]])
+-- Close some windows with `q` (man and checkhealth already have it built in)
+autocmd("FileType", {
+    group = group,
+    pattern = { "help", "qf", "nvim-undotree" },
+    callback = function(ev)
+        vim.bo[ev.buf].buflisted = false
+        vim.keymap.set("n", "q", "<cmd>close<cr>", { buffer = ev.buf, silent = true })
     end,
 })
 
--- Automatically quit Vim when entering command-line mode
-vim.api.nvim_create_autocmd({ "CmdWinEnter" }, {
-    callback = function()
-        vim.cmd("quit")
-    end,
-})
-
--- Wrap and `spell check` in these filetype
-vim.api.nvim_create_autocmd({ "FileType" }, {
+-- Wrap and spell check prose
+autocmd("FileType", {
+    group = group,
     pattern = { "gitcommit", "markdown" },
     callback = function()
         vim.opt_local.wrap = true
@@ -81,16 +61,14 @@ vim.api.nvim_create_autocmd({ "FileType" }, {
     end,
 })
 
--- Auto create dir when saving a file, in case some intermediate directory does not exist
-vim.api.nvim_create_autocmd({ "BufWritePre" }, {
-    callback = function(event)
-        if event.match:match("^%w%w+://") then
+-- Create missing parent directories on save
+autocmd("BufWritePre", {
+    group = group,
+    callback = function(ev)
+        if ev.match:match("^%w%w+://") then
             return
         end
-        local file = vim.loop.fs_realpath(event.match) or event.match
+        local file = vim.uv.fs_realpath(ev.match) or ev.match
         vim.fn.mkdir(vim.fn.fnamemodify(file, ":p:h"), "p")
     end,
 })
-
--- Associate them to HTML
-vim.cmd([[autocmd BufRead,BufNewFile *.njk set filetype=htmldjango]])
