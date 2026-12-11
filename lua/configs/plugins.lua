@@ -1,6 +1,7 @@
 -- All plugins, via the built-in package manager.
 -- Update: `:packupdate`   Clean: `:packdel ++all`   Lockfile: nvim-pack-lock.json
 -- Their config lives in the module named in each comment.
+-- Theme plugins live in their own file under `configs/themes/`.
 local gh = function(repo)
     return "https://github.com/" .. repo
 end
@@ -8,9 +9,6 @@ end
 vim.pack.add({
     -- All the lua functions I don't want to write twice.
     gh("nvim-lua/plenary.nvim"),
-    -- Highly accessible themes for Neovim, conforming with the highest standard
-    -- for color contrast (WCAG AAA). A port of the Emacs Modus Themes.
-    gh("miikanissi/modus-themes.nvim"), -- theme
     -- Library of 45+ independent Lua modules improving Neovim experience with minimal effort
     gh("nvim-mini/mini.nvim"),
     -- An interactive and powerful Git interface for Neovim, inspired by Magit

@@ -1,26 +1,11 @@
--- Look and feel (Modus Mochandi)
--- I love Modus's WCAG AAA syntax colors, but its UI chrome feels dated.
-require("modus-themes").setup({
-    on_colors = function(c)
-        -- Catppuccin Mocha statusline: mantle (active), crust (inactive)
-        c.bg_status_line_active = "#181825"
-        c.bg_status_line_inactive = "#11111b"
-    end,
-    on_highlights = function(hl, c)
-        -- Catppuccin Mocha mantle for the line number gutter
-        local mantle = "#181825"
-        hl.LineNr = { fg = c.fg_dim, bg = mantle }
-        hl.LineNrAbove = { fg = c.fg_dim, bg = mantle }
-        hl.LineNrBelow = { fg = c.fg_dim, bg = mantle }
-        hl.CursorLineNr = { fg = c.fg_active, bg = mantle, bold = true }
-        -- Sign column (left of line numbers) shares the same gutter bg
-        hl.SignColumn = { fg = c.fg_dim, bg = mantle }
-        hl.MiniDiffSignAdd = { fg = c.fg_added_intense, bg = mantle }
-        hl.MiniDiffSignChange = { fg = c.fg_changed_intense, bg = mantle }
-        hl.MiniDiffSignDelete = { fg = c.fg_removed_intense, bg = mantle }
+-- Theme entrypoint: each theme lives in `lua/configs/themes/<name>.lua`
+-- and is self-contained (adds its own plugin, sets it up, applies it).
+-- Available: modus, catppuccin, tokyonight, github.
+-- Swap by changing `theme` below, or one-off: `NVIM_THEME=foo nvim`.
+local theme = vim.env.NVIM_THEME or "github"
 
-        -- Floating windows (mini.clue, mini.pick, ...) on black
-        hl.NormalFloat = { fg = c.fg_active, bg = c.bg_main }
-    end,
-})
-vim.cmd.colorscheme("modus_vivendi")
+local ok, err = pcall(require, "configs.themes." .. theme)
+if not ok then
+    vim.notify(("theme %q failed: %s"):format(theme, err), vim.log.levels.ERROR)
+    vim.cmd.colorscheme("default")
+end
