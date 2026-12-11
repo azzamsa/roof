@@ -20,11 +20,15 @@ require("mini.extra").setup()
 
 -- Icons for pickers and file browsers (à la nerd-icons)
 require("mini.icons").setup()
+MiniIcons.mock_nvim_web_devicons() -- icons for nvim-tree
 -- New built-in message & cmdline UI (replaces noice.nvim)
 require("vim._core.ui2").enable({})
 
 -- Side panel (à la neotree). Directories are opened by yazi instead.
-require("mini.files").setup({ options = { use_as_default_explorer = false } })
+require("nvim-tree").setup({
+    hijack_netrw = false,
+    hijack_directories = { enable = false },
+})
 
 -- File manager (à la dirvish)
 vim.g.loaded_netrwPlugin = 1 -- let yazi open directories

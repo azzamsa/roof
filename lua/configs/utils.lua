@@ -64,9 +64,13 @@ end
 --
 -- Files
 --
+-- Toggle the side panel rooted at `path`, revealing the current file
 function M.file_browser(path)
-    if not MiniFiles.close() then
-        MiniFiles.open(path)
+    local tree = require("nvim-tree.api").tree
+    if tree.is_visible() then
+        tree.close()
+    else
+        tree.open({ path = path, find_file = true })
     end
 end
 
@@ -133,6 +137,47 @@ function M.scratch()
     else
         vim.cmd.split(vim.fn.fnameescape(scratch_file))
     end
+end
+
+--
+-- Terminal popup (à la vterm-toggle): one shell per project, kept alive when hidden
+--
+local terms = {} -- project root -> terminal buffer
+local term_win = nil
+
+function M.terminal()
+    if term_win and vim.api.nvim_win_is_valid(term_win) then
+        vim.api.nvim_win_close(term_win, false)
+        term_win = nil
+        return
+    end
+    local root = M.root()
+    local buf = terms[root]
+    local new = not (buf and vim.api.nvim_buf_is_valid(buf))
+    if new then
+        buf = vim.api.nvim_create_buf(false, true)
+        terms[root] = buf
+    end
+    local width = math.floor(vim.o.columns * 0.8)
+    local height = math.floor(vim.o.lines * 0.8)
+    term_win = vim.api.nvim_open_win(buf, true, {
+        relative = "editor",
+        width = width,
+        height = height,
+        col = math.floor((vim.o.columns - width) / 2),
+        row = math.floor((vim.o.lines - height) / 2),
+        border = "rounded",
+        title = " " .. vim.fn.fnamemodify(root, ":~") .. " ",
+        title_pos = "center",
+    })
+    if new then
+        vim.fn.jobstart({ vim.o.shell }, {
+            term = true,
+            cwd = root,
+            on_exit = function() terms[root] = nil end,
+        })
+    end
+    vim.cmd.startinsert()
 end
 
 --
