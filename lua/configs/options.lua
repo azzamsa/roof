@@ -30,6 +30,11 @@ opt.sidescrolloff = 8
 opt.shell = "fish"
 opt.shortmess:append({ W = true, I = true, c = true, C = true })
 opt.showmode = false
+-- Centered floating cmdline via tiny-cmdline.nvim (needs ui2 + cmdheight=0).
+-- Pending keys (d3, y2…) move to the statusline since there is no cmdline row.
+opt.cmdheight = 0
+opt.showcmdloc = "statusline"
+vim.g.tiny_cmdline = { native_types = {} } -- center `/` and `?` too
 opt.signcolumn = "yes"
 opt.spelllang = { "en" }
 opt.splitbelow = true
@@ -58,9 +63,9 @@ if vim.g.neovide then
     vim.g.neovide_cursor_vfx_mode = "torpedo"
 
     local map = vim.keymap.set
-    map({ "c", "i" }, "<C-y>", "<C-r>+", { desc = "Paste" })
-    map({ "n", "x" }, "<C-y>", '"+p', { desc = "Paste" })
-    map("t", "<C-y>", '<C-\\><C-o>"+p', { desc = "Paste" })
+    map({ "n", "x" }, "<C-S-v>", '"+p', { desc = "Paste" })
+    map({ "i", "c" }, "<C-S-v>", "<C-r><C-o>+", { desc = "Paste" })
+    map("t", "<C-S-v>", '<C-\\><C-o>"+p', { desc = "Paste" })
     local function scale(d)
         return function()
             vim.g.neovide_scale_factor = d and vim.g.neovide_scale_factor + d or 1
