@@ -20,6 +20,18 @@ map({ "i", "n" }, "<Esc>", "<cmd>noh<cr><esc>")
 map("x", "<", "<gv")
 map("x", ">", ">gv")
 
+-- Completion: <Tab> accepts the selected item, or the first one when none is
+-- selected ('completeopt' has noselect). Otherwise jump in an active snippet
+-- (keeping the built-in <Tab> snippet mapping), or insert a real tab.
+map("i", "<Tab>", function()
+    if vim.fn.pumvisible() == 1 then
+        return vim.fn.complete_info({ "selected" }).selected == -1 and "<C-n><C-y>" or "<C-y>"
+    elseif vim.snippet.active({ direction = 1 }) then
+        return "<Cmd>lua vim.snippet.jump(1)<CR>"
+    end
+    return "<Tab>"
+end, { expr = true, desc = "Accept completion" })
+
 -- Drag lines (drag-stuff)
 map("n", "<M-Up>", "<cmd>m .-2<cr>==", { desc = "Drag up" })
 map("n", "<M-Down>", "<cmd>m .+1<cr>==", { desc = "Drag down" })
@@ -46,6 +58,10 @@ map("n", "gD", vim.lsp.buf.declaration, { desc = "Goto declaration" })
 
 -- Side panel
 map("n", "<F9>", function() U.file_browser(U.root()) end, { desc = "Side panel" })
+
+-- Terminal popup in the project root. Terminals may send <C-/> as <C-_>.
+map({ "n", "t" }, "<C-/>", U.terminal, { desc = "Toggle terminal" })
+map({ "n", "t" }, "<C-_>", U.terminal, { desc = "Toggle terminal" })
 
 --
 -- Leader
