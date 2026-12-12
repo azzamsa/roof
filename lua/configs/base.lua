@@ -21,6 +21,20 @@ require("mini.extra").setup()
 -- Icons for pickers and file browsers (à la nerd-icons)
 require("mini.icons").setup()
 MiniIcons.mock_nvim_web_devicons() -- icons for nvim-tree
+-- Color previews (à la rainbow-mode): `#ff5f59`, and bare `"ff5f59"` too.
+local hipatterns = require("mini.hipatterns")
+hipatterns.setup({
+    highlighters = {
+        hex_color = hipatterns.gen_highlighter.hex_color(),
+        bare_hex_color = {
+            pattern = "[\"']()%x%x%x%x%x%x()[\"']",
+            group = function(_, match)
+                return hipatterns.compute_hex_color_group("#" .. match, "bg")
+            end,
+        },
+    },
+})
+
 -- New built-in message & cmdline UI (replaces noice.nvim)
 require("vim._core.ui2").enable({})
 
