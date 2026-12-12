@@ -32,11 +32,12 @@ map("i", "<Tab>", function()
     return "<Tab>"
 end, { expr = true, desc = "Accept completion" })
 
--- Drag lines (drag-stuff)
-map("n", "<M-Up>", "<cmd>m .-2<cr>==", { desc = "Drag up" })
-map("n", "<M-Down>", "<cmd>m .+1<cr>==", { desc = "Drag down" })
-map("x", "<M-Up>", ":m '<-2<cr>gv=gv", { desc = "Drag up", silent = true })
-map("x", "<M-Down>", ":m '>+1<cr>gv=gv", { desc = "Drag down", silent = true })
+-- Drag lines/selection (drag-stuff / move-text): <M-hjkl> and <M-arrows>
+require("mini.move").setup()
+for key, dir in pairs({ Left = "left", Down = "down", Up = "up", Right = "right" }) do
+    map("n", "<M-" .. key .. ">", function() MiniMove.move_line(dir) end, { desc = "Drag " .. dir })
+    map("x", "<M-" .. key .. ">", function() MiniMove.move_selection(dir) end, { desc = "Drag " .. dir })
+end
 
 -- Avy (evil-avy)
 map(
