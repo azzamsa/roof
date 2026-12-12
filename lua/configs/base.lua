@@ -19,8 +19,9 @@ require("mini.pick").setup()
 require("mini.extra").setup()
 
 -- Icons for pickers and file browsers (à la nerd-icons)
-require("mini.icons").setup()
-MiniIcons.mock_nvim_web_devicons() -- icons for nvim-tree
+local icons = require("mini.icons")
+icons.setup()
+icons.mock_nvim_web_devicons() -- icons for nvim-tree
 -- Color previews (à la rainbow-mode): `#ff5f59`, and bare `"ff5f59"` too.
 local hipatterns = require("mini.hipatterns")
 hipatterns.setup({

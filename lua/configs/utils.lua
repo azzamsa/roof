@@ -174,7 +174,9 @@ function M.terminal()
         vim.fn.jobstart({ vim.o.shell }, {
             term = true,
             cwd = root,
-            on_exit = function() terms[root] = nil end,
+            on_exit = function()
+                terms[root] = nil
+            end,
         })
     end
     vim.cmd.startinsert()
