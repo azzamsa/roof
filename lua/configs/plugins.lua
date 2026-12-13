@@ -13,6 +13,8 @@ vim.pack.add({
     gh("nvim-mini/mini.nvim"),
     -- An interactive and powerful Git interface for Neovim, inspired by Magit
     gh("NeogitOrg/neogit"),
+    -- Travel through a file's git history (à la git-timemachine)
+    gh("FredeHoey/tardis.nvim"),
     -- A Neovim Plugin for the yazi terminal file manager
     gh("mikavilpas/yazi.nvim"),
     -- Automatically save your changes in Neovim

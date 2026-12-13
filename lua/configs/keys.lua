@@ -116,6 +116,7 @@ leader("fY", function() U.yank_path(true) end, "Yank file path from project")
 
 -- g: git
 leader("gg", function() require("neogit").open({ cwd = U.root() }) end, "Git status")
+leader("gt", cmd("Tardis git"), "Git time machine")
 
 -- h: help
 leader("he", cmd("messages"), "Messages")

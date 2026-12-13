@@ -14,6 +14,12 @@ require("neogit").setup({
     },
 })
 
+-- Step through a file's git revisions (à la git-timemachine)
+require("tardis-nvim").setup({
+    keymap = { next = "p", prev = "n", quit = "q", revision_message = "c", commit = "<C-c><C-c>" },
+    settings = { show_commit_index = true },
+})
+
 -- Pickers (à la vertico + consult)
 require("mini.pick").setup()
 require("mini.extra").setup()

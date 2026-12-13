@@ -36,6 +36,10 @@
       "rev": "74b06c6c75e4eeb3108ec01852001636d85a932b",
       "src": "https://github.com/nvim-lua/plenary.nvim"
     },
+    "tardis.nvim": {
+      "rev": "f050686a6c299dba95d07990550174c20aba56dd",
+      "src": "https://github.com/FredeHoey/tardis.nvim"
+    },
     "tiny-cmdline.nvim": {
       "rev": "b6bb66ee46421b7965cbc961c9fae89310a87bd1",
       "src": "https://github.com/rachartier/tiny-cmdline.nvim"
