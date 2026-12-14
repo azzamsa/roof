@@ -25,6 +25,9 @@ opt.list = true
 opt.mouse = "a"
 opt.number = true
 opt.relativenumber = true
+-- signs, right-aligned number, then a │ border before the text
+-- (only in windows with numbers, so nvim-tree etc. stay clean)
+opt.statuscolumn = "%s%=%{%&nu||&rnu?'%l %#LineNrSep#│ ':''%}"
 opt.scrolloff = 4
 opt.sidescrolloff = 8
 opt.shell = "fish"

@@ -8,26 +8,27 @@ vim.pack.add({ "https://github.com/miikanissi/modus-themes.nvim" }, { confirm = 
 require("modus-themes").setup({
     on_colors = function(c)
         -- Catppuccin Mocha statusline: mantle (active), crust (inactive)
-        c.bg_status_line_active = "#181825"
-        c.bg_status_line_inactive = "#11111b"
+        c.bg_status_line_active = crust
+        c.bg_status_line_inactive = c.black
     end,
     on_highlights = function(hl, c)
-        -- Catppuccin Mocha mantle for the line number gutter
-        local mantle = "#181825"
-        hl.LineNr = { fg = c.fg_dim, bg = mantle }
-        hl.LineNrAbove = { fg = c.fg_dim, bg = mantle }
-        hl.LineNrBelow = { fg = c.fg_dim, bg = mantle }
-        hl.CursorLineNr = { fg = c.fg_active, bg = mantle, bold = true }
+        -- Line number gutter on the editor bg, split from text by a border
+        -- (the │ itself is drawn by 'statuscolumn' in options.lua)
+        hl.LineNr = { fg = c.fg_dim, bg = c.bg_main }
+        hl.LineNrAbove = { fg = c.fg_dim, bg = c.bg_main }
+        hl.LineNrBelow = { fg = c.fg_dim, bg = c.bg_main }
+        hl.CursorLineNr = { fg = c.fg_active, bg = c.bg_main, bold = true }
+        hl.LineNrSep = { fg = c.border, bg = c.bg_main }
         -- Sign column (left of line numbers) shares the same gutter bg
-        hl.SignColumn = { fg = c.fg_dim, bg = mantle }
-        hl.MiniDiffSignAdd = { fg = c.fg_added_intense, bg = mantle }
-        hl.MiniDiffSignChange = { fg = c.fg_changed_intense, bg = mantle }
-        hl.MiniDiffSignDelete = { fg = c.fg_removed_intense, bg = mantle }
+        hl.SignColumn = { fg = c.fg_dim, bg = c.bg_main }
+        hl.MiniDiffSignAdd = { fg = c.fg_added_intense, bg = c.bg_main }
+        hl.MiniDiffSignChange = { fg = c.fg_changed_intense, bg = c.bg_main }
+        hl.MiniDiffSignDelete = { fg = c.fg_removed_intense, bg = c.bg_main }
 
         -- nvim-tree side panel on Catppuccin Mocha mantle (darker than editor)
-        hl.NvimTreeNormal = { fg = c.fg_main, bg = mantle }
-        hl.NvimTreeNormalNC = { fg = c.fg_main, bg = mantle }
-        hl.NvimTreeEndOfBuffer = { fg = mantle, bg = mantle }
+        hl.NvimTreeNormal = { fg = c.fg_main, bg = c.bg_main }
+        hl.NvimTreeNormalNC = { fg = c.fg_main, bg = c.bg_main }
+        hl.NvimTreeEndOfBuffer = { fg = c.bg_main, bg = c.bg_main }
         hl.NvimTreeWinSeparator = { fg = c.bg_main, bg = c.bg_main }
 
         -- Floating windows (mini.clue, mini.pick, ...) on black
