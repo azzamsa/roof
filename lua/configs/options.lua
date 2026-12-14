@@ -28,6 +28,7 @@ opt.relativenumber = true
 -- signs, right-aligned number, then a │ border before the text
 -- (only in windows with numbers, so nvim-tree etc. stay clean)
 opt.statuscolumn = "%s%=%{%&nu||&rnu?'%l %#LineNrSep#│ ':''%}"
+opt.showtabline = 0 -- never show the tab bar
 opt.scrolloff = 4
 opt.sidescrolloff = 8
 opt.shell = "fish"
