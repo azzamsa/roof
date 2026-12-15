@@ -21,7 +21,15 @@ require("tardis-nvim").setup({
 })
 
 -- Pickers (à la vertico + consult)
-require("mini.pick").setup()
+-- Full-width, short bar at the bottom so live previews stay visible above it
+require("mini.pick").setup({
+    window = {
+        config = function()
+            local height = math.min(8, math.floor(0.3 * vim.o.lines))
+            return { anchor = "SW", row = vim.o.lines - vim.o.cmdheight, col = 0, width = vim.o.columns - 2, height = height }
+        end,
+    },
+})
 require("mini.extra").setup()
 
 -- Icons for pickers and file browsers (à la nerd-icons)
