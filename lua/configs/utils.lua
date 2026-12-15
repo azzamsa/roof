@@ -22,11 +22,53 @@ end
 -- Pickers
 --
 function M.files(cwd)
-    MiniPick.builtin.files(nil, { source = { cwd = cwd } })
+    -- `--hidden` shows dotfiles; .gitignore is still respected
+    local command = { "rg", "--files", "--hidden", "--color=never", "--glob", "!.git" }
+    local show = function(buf_id, items, query) MiniPick.default_show(buf_id, items, query, { show_icons = true }) end
+    MiniPick.builtin.cli({ command = command }, { source = { name = "Files", cwd = cwd, show = show } })
+end
+
+-- Live preview (à la consult): show the current match in the target window
+-- while moving through the picker; restore the original view on abort.
+local function live_preview(source)
+    local win = vim.api.nvim_get_current_win()
+    local orig_buf, orig_view = vim.api.nvim_win_get_buf(win), vim.fn.winsaveview()
+    local preview_buf, last_item
+
+    local function preview()
+        if not MiniPick.is_picker_active() or not vim.api.nvim_win_is_valid(win) then return end
+        local item = (MiniPick.get_picker_matches() or {}).current
+        if item == nil or item == last_item then return end
+        last_item = item
+        preview_buf = vim.api.nvim_create_buf(false, true)
+        vim.bo[preview_buf].bufhidden = "wipe"
+        vim.api.nvim_win_set_buf(win, preview_buf)
+        MiniPick.default_preview(preview_buf, item, { line_position = "center" })
+    end
+
+    -- `show` runs on every redraw: query change, cursor move, new results
+    local show = source.show or MiniPick.default_show
+    source.show = function(buf_id, items, query, ...)
+        show(buf_id, items, query, ...)
+        vim.schedule(preview)
+    end
+
+    vim.api.nvim_create_autocmd("User", {
+        pattern = "MiniPickStop",
+        once = true,
+        callback = function()
+            -- Still showing the preview => nothing was chosen
+            if vim.api.nvim_win_is_valid(win) and vim.api.nvim_win_get_buf(win) == preview_buf then
+                vim.api.nvim_win_set_buf(win, orig_buf)
+                vim.api.nvim_win_call(win, function() vim.fn.winrestview(orig_view) end)
+            end
+        end,
+    })
+    return source
 end
 
 function M.grep(cwd)
-    MiniPick.builtin.grep_live(nil, { source = { cwd = cwd } })
+    MiniPick.builtin.grep_live(nil, { source = live_preview({ cwd = cwd }) })
 end
 
 -- Imenu: LSP symbols, else tree-sitter nodes
